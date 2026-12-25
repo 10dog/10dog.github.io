@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f16" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="10dog Games" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>10dog Games</title>
     <style>
       :root { color-scheme: dark; }
@@ -34,6 +42,12 @@
         line-height: 1;
       }
       header p { margin: 0; color: #94a3b8; font-size: 0.98rem; }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
       .count {
         font-size: 0.82rem;
         color: #94a3b8;
@@ -42,6 +56,21 @@
         padding: 0.35rem 0.75rem;
         border-radius: 999px;
       }
+      .action-btn {
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .action-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: #58a6ff; }
+      .action-btn.install { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+      .action-btn.install:hover { background: #2563eb; }
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -128,7 +157,11 @@
           <h1>10dog Games</h1>
           <p>Playable browser games and football prototypes.</p>
         </div>
-        <span class="count" id="count"></span>
+        <div class="header-actions">
+          <span class="count" id="count"></span>
+          <button class="action-btn" id="refreshBtn" type="button" title="Clear cached pages and reload">Refresh latest</button>
+          <button class="action-btn install" id="installBtn" type="button" hidden>Install app</button>
+        </div>
       </header>
       <section class="grid" id="games"></section>
     </main>
@@ -358,6 +391,13 @@
         a.className = "card";
         a.href = g.url;
         a.style.setProperty("--accent", g.accent);
+        a.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          // Append a fresh query timestamp so GitHub Pages / browser cache never serves a stale index.html.
+          const sep = g.url.includes("?") ? "&" : "?";
+          window.location.href = `${g.url}${sep}v=${Date.now()}`;
+        });
         a.innerHTML = `
           <div class="thumb">${g.art}</div>
           <div class="body">
@@ -370,6 +410,40 @@
           </div>`;
         grid.append(a);
       }
+
+      // PWA service worker (network-first) + manual refresh + install button.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", async () => {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update().catch(() => {})));
+        }
+        window.location.href = `/?v=${Date.now()}`;
+      });
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.hidden = false;
+      });
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
     </script>
   </body>
 </html>
