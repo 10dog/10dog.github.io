@@ -10,106 +10,364 @@
       body {
         margin: 0;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #0d1117;
+        background:
+          radial-gradient(900px 480px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 65%),
+          radial-gradient(800px 420px at 85% 0%, rgba(251, 146, 60, 0.12), transparent 65%),
+          #0b0f16;
         color: #f0f6fc;
         min-height: 100vh;
-        padding: 3rem 1.5rem;
+        padding: 3rem 1.5rem 4rem;
       }
-      main { width: min(860px, 100%); margin: 0 auto; }
-      header { margin-bottom: 2rem; }
-      h1 { margin: 0 0 0.35rem; font-size: 2rem; letter-spacing: -0.02em; }
-      header p { margin: 0; color: #8b949e; }
+      main { width: min(980px, 100%); margin: 0 auto; }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2.25rem;
+      }
+      h1 {
+        margin: 0 0 0.3rem;
+        font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      header p { margin: 0; color: #94a3b8; font-size: 0.98rem; }
+      .count {
+        font-size: 0.82rem;
+        color: #94a3b8;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+      }
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.25rem;
       }
       .card {
         display: flex;
         flex-direction: column;
-        gap: 0.45rem;
-        padding: 1.25rem;
-        border-radius: 12px;
-        background: #161b22;
-        border: 1px solid #30363d;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #131924;
+        border: 1px solid rgba(255, 255, 255, 0.08);
         color: inherit;
         text-decoration: none;
-        transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       }
       .card:hover {
-        border-color: #58a6ff;
-        background: #1c222b;
-        transform: translateY(-2px);
+        transform: translateY(-4px);
+        border-color: var(--accent, #58a6ff);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+      }
+      .thumb {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #0f141d;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .thumb svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.25s ease;
+      }
+      .card:hover .thumb svg { transform: scale(1.04); }
+      .body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 1.05rem 1.15rem 1.2rem;
+        flex: 1;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
       }
       .tag {
-        align-self: flex-start;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        padding: 0.2rem 0.5rem;
+        letter-spacing: 0.07em;
+        padding: 0.22rem 0.55rem;
         border-radius: 999px;
-        background: #21262d;
-        color: #8b949e;
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--accent, #93c5fd);
       }
-      .card h2 { margin: 0.2rem 0 0; font-size: 1.15rem; }
-      .card p { margin: 0; color: #8b949e; font-size: 0.9rem; line-height: 1.45; }
+      .play {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #94a3b8;
+        transition: color 0.15s ease, transform 0.15s ease;
+      }
+      .card:hover .play { color: #fff; transform: translateX(2px); }
+      .card h2 {
+        margin: 0.15rem 0 0;
+        font-size: 1.18rem;
+        letter-spacing: -0.01em;
+      }
+      .card p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 0.89rem;
+        line-height: 1.45;
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <h1>10dog Games</h1>
-        <p>Playable browser games and prototypes.</p>
+        <div>
+          <h1>10dog Games</h1>
+          <p>Playable browser games and football prototypes.</p>
+        </div>
+        <span class="count" id="count"></span>
       </header>
       <section class="grid" id="games"></section>
     </main>
 
     <script>
+      const ART = {
+        bobblecars: `
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bc-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e6b46"/><stop offset="100%" stop-color="#13452d"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="180" fill="url(#bc-bg)"/>
+            <g opacity="0.14" fill="#fff">
+              <rect x="0" y="0" width="40" height="180"/><rect x="80" y="0" width="40" height="180"/>
+              <rect x="160" y="0" width="40" height="180"/><rect x="240" y="0" width="40" height="180"/>
+            </g>
+            <rect x="18" y="18" width="284" height="144" rx="10" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+            <line x1="160" y1="18" x2="160" y2="162" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            <circle cx="160" cy="90" r="24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            <!-- Slingshot aim line -->
+            <path d="M96 108 Q130 96 164 88" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+            <polygon points="168,87 156,82 159,94" fill="#ffd166"/>
+            <!-- Red car -->
+            <g transform="translate(68,94) rotate(-14)">
+              <rect x="0" y="0" width="38" height="22" rx="7" fill="#ef476f" stroke="#111827" stroke-width="2.5"/>
+              <rect x="10" y="4" width="16" height="14" rx="3" fill="#ffd6e0"/>
+              <circle cx="8" cy="-1" r="3" fill="#111827"/><circle cx="30" cy="-1" r="3" fill="#111827"/>
+              <circle cx="8" cy="23" r="3" fill="#111827"/><circle cx="30" cy="23" r="3" fill="#111827"/>
+            </g>
+            <!-- Blue car -->
+            <g transform="translate(212,64) rotate(16)">
+              <rect x="0" y="0" width="38" height="22" rx="7" fill="#38bdf8" stroke="#111827" stroke-width="2.5"/>
+              <rect x="12" y="4" width="16" height="14" rx="3" fill="#e0f2fe"/>
+            </g>
+            <!-- Ball -->
+            <circle cx="176" cy="86" r="11" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+            <polygon points="176,79 181,84 179,90 173,90 171,84" fill="#111827"/>
+          </svg>`,
+
+        clankerdome: `
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="cd-bg" cx="50%" cy="55%" r="65%">
+                <stop offset="0%" stop-color="#3b223f"/><stop offset="100%" stop-color="#120f1c"/>
+              </radialGradient>
+            </defs>
+            <rect width="320" height="180" fill="url(#cd-bg)"/>
+            <ellipse cx="160" cy="112" rx="116" ry="44" fill="#1e1930" stroke="#f97316" stroke-width="3"/>
+            <ellipse cx="160" cy="112" rx="68" ry="24" fill="none" stroke="rgba(249,115,22,0.45)" stroke-width="2" stroke-dasharray="6 5"/>
+            <!-- Dome ribs -->
+            <path d="M44 112 Q160 10 276 112" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+            <path d="M88 112 Q160 28 232 112" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+            <!-- Two bots clashing -->
+            <g transform="translate(106,82)">
+              <rect x="0" y="10" width="26" height="24" rx="5" fill="#fb923c" stroke="#111" stroke-width="2.5"/>
+              <rect x="5" y="15" width="16" height="6" rx="2" fill="#fff7ed"/>
+              <line x1="13" y1="2" x2="13" y2="10" stroke="#fdba74" stroke-width="3"/>
+              <circle cx="13" cy="2" r="3" fill="#fde047"/>
+            </g>
+            <g transform="translate(188,82)">
+              <rect x="0" y="10" width="26" height="24" rx="5" fill="#38bdf8" stroke="#111" stroke-width="2.5"/>
+              <rect x="5" y="15" width="16" height="6" rx="2" fill="#e0f2fe"/>
+              <line x1="13" y1="2" x2="13" y2="10" stroke="#7dd3fc" stroke-width="3"/>
+              <circle cx="13" cy="2" r="3" fill="#f43f5e"/>
+            </g>
+            <!-- Impact spark -->
+            <path d="M160 84 L164 94 L174 96 L164 100 L160 110 L156 100 L146 96 L156 94 Z" fill="#fde047"/>
+          </svg>`,
+
+        autobattler: `
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#ffeccb"/>
+            <rect x="16" y="20" width="288" height="140" rx="12" fill="#82c659" stroke="#fff6e3" stroke-width="4"/>
+            <g opacity="0.22" fill="#63a83b">
+              <rect x="16" y="20" width="36" height="140"/><rect x="88" y="20" width="36" height="140"/>
+              <rect x="160" y="20" width="36" height="140"/><rect x="232" y="20" width="36" height="140"/>
+            </g>
+            <line x1="160" y1="22" x2="160" y2="158" stroke="#fffbea" stroke-width="2"/>
+            <circle cx="160" cy="90" r="22" fill="none" stroke="#fffbea" stroke-width="2"/>
+            <!-- Formation links (1-2-1) -->
+            <path d="M84 90 L124 54 L168 90 L124 126 Z" fill="rgba(255,107,87,0.18)" stroke="#ffcf56" stroke-width="2" stroke-dasharray="4 4"/>
+            <!-- Coral squad -->
+            <circle cx="48" cy="90" r="8" fill="#ffc93f" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="84" cy="90" r="8" fill="#ff6b57" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="124" cy="54" r="8" fill="#ff6b57" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="124" cy="126" r="8" fill="#ff6b57" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="168" cy="90" r="8" fill="#ff6b57" stroke="#1f2a44" stroke-width="2.5"/>
+            <!-- Blue squad -->
+            <circle cx="272" cy="90" r="8" fill="#9b7fd4" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="232" cy="68" r="8" fill="#3fa9d8" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="232" cy="112" r="8" fill="#3fa9d8" stroke="#1f2a44" stroke-width="2.5"/>
+            <circle cx="196" cy="90" r="8" fill="#3fa9d8" stroke="#1f2a44" stroke-width="2.5"/>
+            <!-- Ball -->
+            <circle cx="182" cy="84" r="5.5" fill="#fff" stroke="#1f2a44" stroke-width="2"/>
+          </svg>`,
+
+        grid: `
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gr-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#132238"/><stop offset="100%" stop-color="#0d1829"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="180" fill="url(#gr-bg)"/>
+            <!-- Angled isometric grid board -->
+            <polygon points="160,26 286,90 160,154 34,90" fill="#1e5c4a" stroke="#7dd3fc" stroke-width="2.5"/>
+            <g stroke="rgba(255,255,255,0.22)" stroke-width="1.2">
+              <line x1="65.5" y1="74" x2="191.5" y2="138"/><line x1="97" y1="58" x2="223" y2="122"/>
+              <line x1="128.5" y1="42" x2="254.5" y2="106"/>
+              <line x1="254.5" y1="74" x2="128.5" y2="138"/><line x1="223" y1="58" x2="97" y2="122"/>
+              <line x1="191.5" y1="42" x2="65.5" y2="106"/>
+            </g>
+            <!-- Target area disc -->
+            <ellipse cx="198" cy="84" rx="22" ry="11" fill="rgba(250,204,21,0.28)" stroke="#facc15" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="122" y1="102" x2="196" y2="84" stroke="#facc15" stroke-width="2.5"/>
+            <!-- Pieces -->
+            <circle cx="122" cy="102" r="8" fill="#f97316" stroke="#fff" stroke-width="2"/>
+            <circle cx="164" cy="116" r="8" fill="#f97316" stroke="#fff" stroke-width="2"/>
+            <circle cx="170" cy="68" r="8" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+            <circle cx="222" cy="96" r="8" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+            <circle cx="196" cy="84" r="5" fill="#fff"/>
+          </svg>`,
+
+        aimpass: `
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#2f6432"/>
+            <rect x="16" y="22" width="288" height="136" rx="8" fill="#469240" stroke="#f2efdf" stroke-width="2.5"/>
+            <g opacity="0.18" fill="#2b6b28">
+              <rect x="16" y="22" width="48" height="136"/><rect x="112" y="22" width="48" height="136"/>
+              <rect x="208" y="22" width="48" height="136"/>
+            </g>
+            <!-- Ground shadow of lofted curved pass -->
+            <path d="M76 118 Q162 126 244 82" fill="none" stroke="rgba(10,30,10,0.45)" stroke-width="4" stroke-linecap="round"/>
+            <!-- 3D lofted curve arc -->
+            <path d="M76 118 Q156 20 244 82" fill="none" stroke="#ffd21f" stroke-width="4" stroke-linecap="round"/>
+            <!-- Landing ring -->
+            <ellipse cx="244" cy="82" rx="16" ry="9" fill="none" stroke="#ffd21f" stroke-width="2.5"/>
+            <!-- Runner line -->
+            <line x1="202" y1="120" x2="240" y2="86" stroke="#fbf6e2" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <!-- Players -->
+            <circle cx="76" cy="118" r="9" fill="#d8262c" stroke="#fbf6e2" stroke-width="2.5"/>
+            <circle cx="202" cy="120" r="8" fill="#d8262c" stroke="#fbf6e2" stroke-width="2"/>
+            <circle cx="158" cy="100" r="8" fill="#2450c8" stroke="#ffd21f" stroke-width="2"/>
+            <!-- Ball at apex -->
+            <circle cx="160" cy="54" r="7" fill="#fff" stroke="#15130f" stroke-width="2"/>
+          </svg>`,
+
+        simultaneous: `
+          <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0d111a"/>
+            <!-- Indoor walled arena -->
+            <rect x="22" y="22" width="276" height="136" rx="14" fill="#151c2c" stroke="#38bdf8" stroke-width="3.5"/>
+            <line x1="160" y1="24" x2="160" y2="156" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+            <circle cx="160" cy="90" r="24" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+            <!-- Wall-bounce bank pass -->
+            <polyline points="86,112 162,25 232,74" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="162" cy="25" r="5" fill="#22d3ee"/>
+            <!-- Simultaneous enemy intercept path -->
+            <path d="M214 122 Q188 100 176 76" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="6 4"/>
+            <!-- Players -->
+            <circle cx="86" cy="112" r="9" fill="#22d3ee" stroke="#fff" stroke-width="2"/>
+            <circle cx="232" cy="74" r="8" fill="rgba(34,211,238,0.35)" stroke="#22d3ee" stroke-width="2" stroke-dasharray="3 2"/>
+            <circle cx="214" cy="122" r="9" fill="#f43f5e" stroke="#fff" stroke-width="2"/>
+            <circle cx="104" cy="64" r="8" fill="#22d3ee" stroke="#fff" stroke-width="2"/>
+            <!-- Ball -->
+            <circle cx="122" cy="71" r="5.5" fill="#fff"/>
+          </svg>`,
+      };
+
       const GAMES = [
         {
-          title: "BobbleBot",
-          tag: "Football",
-          desc: "Turn-based robot table football.",
-          url: "https://10dog.github.io/bobblebot/",
+          title: "BobbleCars",
+          tag: "Car Football",
+          accent: "#ef476f",
+          art: ART.bobblecars,
+          desc: "Turn-based car football with slingshot shots and physics collisions.",
+          url: "https://10dog.github.io/bobblecars/",
         },
         {
           title: "Clankerdome",
-          tag: "Game",
-          desc: "Arena browser game.",
+          tag: "Arena",
+          accent: "#fb923c",
+          art: ART.clankerdome,
+          desc: "Robot arena browser game.",
           url: "https://10dog.github.io/clankerdome/",
         },
         {
           title: "Sunday Five",
-          tag: "Footy Prototype",
-          desc: "5-a-side football auto-battler with halftime calls, subs, and a run track.",
+          tag: "Auto-Battler",
+          accent: "#ffcf56",
+          art: ART.autobattler,
+          desc: "5-a-side football auto-battler with squad draft, formations, halftime subs, and a 5-round cup.",
           url: "https://10dog.github.io/footy-prototypes/footy-autobattler/",
         },
         {
           title: "Footy Grid Tactics",
-          tag: "Footy Prototype",
-          desc: "4-a-side turn-based grid football with loose area-based passes.",
+          tag: "Turn-Based",
+          accent: "#38bdf8",
+          art: ART.grid,
+          desc: "4-a-side turn-based grid football with loose area-based passes and shots.",
           url: "https://10dog.github.io/footy-prototypes/footy-grid-tactics/",
         },
         {
           title: "Footy Aim & Pass",
-          tag: "Footy Prototype",
-          desc: "3D mouse-aimed passing, chips, and spin with off-ball runs.",
+          tag: "Aim & Spin",
+          accent: "#4ade80",
+          art: ART.aimpass,
+          desc: "3D mouse-aimed passing, lobs, and swerve with off-ball teammate runs.",
           url: "https://10dog.github.io/footy-prototypes/footy-aim-pass/",
         },
         {
           title: "Footy Simultaneous",
-          tag: "Footy Prototype",
-          desc: "Simultaneous turn-based indoor football with wall bounces.",
+          tag: "Indoor Walled",
+          accent: "#22d3ee",
+          art: ART.simultaneous,
+          desc: "Simultaneous turn-based indoor football with wall-bounce one-twos and hotseat play.",
           url: "https://10dog.github.io/footy-prototypes/footy-simultaneous/",
         },
       ];
 
+      document.getElementById("count").textContent = `${GAMES.length} playable games`;
       const grid = document.getElementById("games");
       for (const g of GAMES) {
         const a = document.createElement("a");
         a.className = "card";
         a.href = g.url;
-        a.innerHTML = `<span class="tag">${g.tag}</span><h2>${g.title}</h2><p>${g.desc}</p>`;
+        a.style.setProperty("--accent", g.accent);
+        a.innerHTML = `
+          <div class="thumb">${g.art}</div>
+          <div class="body">
+            <div class="meta">
+              <span class="tag">${g.tag}</span>
+              <span class="play">Play →</span>
+            </div>
+            <h2>${g.title}</h2>
+            <p>${g.desc}</p>
+          </div>`;
         grid.append(a);
       }
     </script>
