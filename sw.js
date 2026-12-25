@@ -1,5 +1,5 @@
 // Network-first service worker: enables PWA install while always serving the latest GitHub Pages build.
-const CACHE = '10dog-launcher-v1';
+const CACHE = '10dog-launcher-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

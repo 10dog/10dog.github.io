@@ -13,156 +13,348 @@
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>10dog Games</title>
     <style>
-      :root { color-scheme: dark; }
+      :root {
+        color-scheme: dark;
+        --bg: #101422;
+        --panel: #181e31;
+        --panel-hi: #242d47;
+        --panel-lo: #0d111d;
+        --ink: #090c14;
+        --border: #2f3b5c;
+        --text: #f3f6ff;
+        --muted: #98a6c7;
+        --px-font: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background:
-          radial-gradient(900px 480px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 65%),
-          radial-gradient(800px 420px at 85% 0%, rgba(251, 146, 60, 0.12), transparent 65%),
-          #0b0f16;
-        color: #f0f6fc;
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+          radial-gradient(760px 420px at 12% -8%, rgba(179, 220, 140, 0.14), transparent 65%),
+          radial-gradient(720px 380px at 88% 0%, rgba(251, 146, 60, 0.12), transparent 65%);
+        background-size: 16px 16px, 100% 100%, 100% 100%;
+        color: var(--text);
         min-height: 100vh;
-        padding: 3rem 1.5rem 4rem;
+        padding: 1.75rem 1rem 3.25rem;
       }
-      main { width: min(980px, 100%); margin: 0 auto; }
+      main { width: min(1020px, 100%); margin: 0 auto; }
+
+      /* Pixel-stepped bevel helper */
+      .px-box {
+        background: var(--panel);
+        border: 2px solid var(--border);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.08),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+          0 4px 0 var(--ink);
+      }
+
       header {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
         flex-wrap: wrap;
-        gap: 1rem;
-        margin-bottom: 2.25rem;
+        gap: 0.9rem;
+        margin-bottom: 1.25rem;
+      }
+      .brand { display: flex; align-items: center; gap: 0.75rem; }
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        background: #232d49;
+        border: 2px solid #4c6294;
+        box-shadow: inset 0 2px 0 rgba(255,255,255,0.18), inset 0 -3px 0 rgba(0,0,0,0.4), 0 3px 0 var(--ink);
+        flex: none;
       }
       h1 {
-        margin: 0 0 0.3rem;
-        font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-        letter-spacing: -0.03em;
+        margin: 0 0 0.2rem;
+        font-family: var(--px-font);
+        font-size: clamp(1.35rem, 3.4vw, 2rem);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
         line-height: 1;
+        text-shadow: 0 3px 0 var(--ink);
       }
-      header p { margin: 0; color: #94a3b8; font-size: 0.98rem; }
+      header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
       .header-actions {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.45rem;
         flex-wrap: wrap;
       }
       .count {
-        font-size: 0.82rem;
-        color: #94a3b8;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
+        font-family: var(--px-font);
+        font-size: 0.74rem;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.04);
+        border: 2px solid var(--border);
+        padding: 0.34rem 0.65rem;
       }
       .action-btn {
-        font: inherit;
-        font-size: 0.82rem;
-        font-weight: 600;
+        font-family: var(--px-font);
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
         color: #e2e8f0;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        padding: 0.35rem 0.8rem;
-        border-radius: 999px;
+        background: #212a44;
+        border: 2px solid #3f507a;
+        box-shadow: inset 0 2px 0 rgba(255,255,255,0.12), inset 0 -2px 0 rgba(0,0,0,0.35), 0 2px 0 var(--ink);
+        padding: 0.36rem 0.7rem;
         cursor: pointer;
-        transition: background 0.15s ease, border-color 0.15s ease;
+        transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
       }
-      .action-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: #58a6ff; }
-      .action-btn.install { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
-      .action-btn.install:hover { background: #2563eb; }
+      .action-btn:hover { background: #2b3759; border-color: #7dd3fc; }
+      .action-btn:active { transform: translateY(2px); box-shadow: none; }
+      .action-btn.install { background: #2563eb; border-color: #60a5fa; color: #fff; }
+      .action-btn.install:hover { background: #3b82f6; }
+
+      /* Toolbar: sort + layout toggle */
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        padding: 0.55rem 0.7rem;
+        margin-bottom: 1.1rem;
+      }
+      .tool-group {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .tool-label {
+        font-family: var(--px-font);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-right: 0.2rem;
+      }
+      .seg-btn {
+        font-family: var(--px-font);
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--panel-lo);
+        border: 2px solid #293352;
+        padding: 0.28rem 0.58rem;
+        cursor: pointer;
+        transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+      }
+      .seg-btn:hover { color: var(--text); border-color: #4f6396; }
+      .seg-btn[aria-pressed="true"] {
+        background: #2f436e;
+        border-color: #93c5fd;
+        color: #fff;
+        box-shadow: inset 0 2px 0 rgba(255,255,255,0.16);
+      }
+
+      /* Game grid modes */
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 1.25rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
       }
+      .grid[data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid[data-view="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid[data-view="list"] { grid-template-columns: 1fr; gap: 0.75rem; }
+
       .card {
         display: flex;
         flex-direction: column;
-        border-radius: 16px;
         overflow: hidden;
-        background: #131924;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--panel);
+        border: 2px solid var(--border);
         color: inherit;
         text-decoration: none;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.07),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+          0 5px 0 var(--ink);
+        transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
       }
       .card:hover {
-        transform: translateY(-4px);
-        border-color: var(--accent, #58a6ff);
-        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+        transform: translateY(-3px);
+        border-color: var(--accent, #7dd3fc);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.12),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+          0 8px 0 var(--ink);
       }
+      .card:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--ink); }
+
       .thumb {
         position: relative;
         aspect-ratio: 16 / 9;
         overflow: hidden;
-        background: #0f141d;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        background: #0d121d;
+        border-bottom: 2px solid var(--border);
       }
       .thumb svg {
         display: block;
         width: 100%;
         height: 100%;
-        transition: transform 0.25s ease;
+        transition: transform 0.22s ease;
       }
-      .card:hover .thumb svg { transform: scale(1.04); }
+      .card:hover .thumb svg { transform: scale(1.035); }
+
+      .new-badge {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        font-family: var(--px-font);
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.18rem 0.42rem;
+        background: #b3dc8c;
+        color: #162211;
+        border: 2px solid #203118;
+        box-shadow: inset 0 2px 0 #ddf3c5, 0 2px 0 rgba(0, 0, 0, 0.45);
+      }
+
       .body {
         display: flex;
         flex-direction: column;
-        gap: 0.45rem;
-        padding: 1.05rem 1.15rem 1.2rem;
+        gap: 0.38rem;
+        padding: 0.78rem 0.85rem 0.9rem;
         flex: 1;
+      }
+      .title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 1.02rem;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ver-pill {
+        font-family: var(--px-font);
+        font-size: 0.66rem;
+        font-weight: 700;
+        color: #cbd5f5;
+        background: var(--panel-lo);
+        border: 1px solid #3c4b75;
+        padding: 0.1rem 0.36rem;
+        flex: none;
       }
       .meta {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: 0.4rem;
       }
       .tag {
-        font-size: 0.7rem;
+        font-family: var(--px-font);
+        font-size: 0.64rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.07em;
-        padding: 0.22rem 0.55rem;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.07);
+        letter-spacing: 0.05em;
+        padding: 0.16rem 0.42rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
         color: var(--accent, #93c5fd);
       }
-      .play {
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #94a3b8;
-        transition: color 0.15s ease, transform 0.15s ease;
-      }
-      .card:hover .play { color: #fff; transform: translateX(2px); }
-      .card h2 {
-        margin: 0.15rem 0 0;
-        font-size: 1.18rem;
-        letter-spacing: -0.01em;
+      .date {
+        font-family: var(--px-font);
+        font-size: 0.64rem;
+        color: #7c8bb0;
       }
       .card p {
-        margin: 0;
-        color: #94a3b8;
-        font-size: 0.89rem;
-        line-height: 1.45;
+        margin: 0.08rem 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* List layout */
+      .grid[data-view="list"] .card { flex-direction: row; align-items: stretch; }
+      .grid[data-view="list"] .thumb { width: 170px; flex: none; aspect-ratio: auto; border-bottom: 0; border-right: 2px solid var(--border); }
+      .grid[data-view="list"] .card p { -webkit-line-clamp: 3; }
+
+      /* Mobile-first compact 2-col and 3-col cards */
+      @media (max-width: 640px) {
+        body { padding: 1.15rem 0.7rem 2.5rem; }
+        header { margin-bottom: 0.9rem; }
+        .toolbar { padding: 0.45rem 0.55rem; gap: 0.5rem; }
+        .grid { gap: 0.65rem; }
+        .grid[data-view="2"] .body { padding: 0.55rem 0.6rem 0.65rem; gap: 0.28rem; }
+        .grid[data-view="2"] .card h2 { font-size: 0.88rem; }
+        .grid[data-view="2"] .card p { font-size: 0.74rem; line-height: 1.32; }
+        .grid[data-view="3"] { gap: 0.45rem; }
+        .grid[data-view="3"] .body { padding: 0.42rem 0.42rem 0.5rem; gap: 0.2rem; }
+        .grid[data-view="3"] .card h2 { font-size: 0.75rem; }
+        .grid[data-view="3"] .meta,
+        .grid[data-view="3"] .card p { display: none; }
+        .grid[data-view="3"] .ver-pill { font-size: 0.58rem; padding: 0.06rem 0.24rem; }
+        .grid[data-view="3"] .new-badge { top: 4px; right: 4px; font-size: 0.56rem; padding: 0.1rem 0.28rem; }
+        .grid[data-view="list"] .thumb { width: 118px; }
+        .grid[data-view="list"] .body { padding: 0.6rem 0.7rem; }
       }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <div>
-          <h1>10dog Games</h1>
-          <p>Playable browser games, puzzles and football prototypes.</p>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="4" width="12" height="8" fill="#93c5fd"/>
+              <rect x="1" y="5" width="14" height="6" fill="#93c5fd"/>
+              <rect x="3" y="5" width="10" height="6" fill="#1e293b"/>
+              <rect x="4" y="7" width="3" height="1" fill="#fde047"/>
+              <rect x="5" y="6" width="1" height="3" fill="#fde047"/>
+              <rect x="10" y="6" width="1" height="1" fill="#f472b6"/>
+              <rect x="11" y="8" width="1" height="1" fill="#4ade80"/>
+            </svg>
+          </div>
+          <div>
+            <h1>10dog Games</h1>
+            <p>Playable browser games, puzzles &amp; football prototypes.</p>
+          </div>
         </div>
         <div class="header-actions">
           <span class="count" id="count"></span>
-          <button class="action-btn" id="refreshBtn" type="button" title="Clear cached pages and reload">Refresh latest</button>
-          <button class="action-btn install" id="installBtn" type="button" hidden>Install app</button>
+          <button class="action-btn" id="refreshBtn" type="button" title="Clear cached pages and reload">Refresh</button>
+          <button class="action-btn install" id="installBtn" type="button" hidden>Install</button>
         </div>
       </header>
+
+      <div class="toolbar px-box" role="region" aria-label="Sort and layout controls">
+        <div class="tool-group" role="group" aria-label="Sort games">
+          <span class="tool-label">Sort</span>
+          <button class="seg-btn" type="button" data-sort="latest" aria-pressed="true">Latest</button>
+          <button class="seg-btn" type="button" data-sort="name" aria-pressed="false">A–Z</button>
+          <button class="seg-btn" type="button" data-sort="tag" aria-pressed="false">Genre</button>
+        </div>
+        <div class="tool-group" role="group" aria-label="Grid layout">
+          <span class="tool-label">View</span>
+          <button class="seg-btn" type="button" data-view="2" aria-pressed="false">2×</button>
+          <button class="seg-btn" type="button" data-view="3" aria-pressed="false">3×</button>
+          <button class="seg-btn" type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+      </div>
+
       <section class="grid" id="games"></section>
     </main>
 
@@ -351,15 +543,21 @@
 
       const GAMES = [
         {
+          id: "koaladoku",
           title: "Koaladoku",
+          version: "1.2",
+          releasedAt: "2026-12-25T19:00:00Z",
           tag: "Logic Puzzle",
           accent: "#b3dc8c",
           art: ART.koaladoku,
-          desc: "Cozy pixel-art logic puzzle: one koala per color, row and column. 30 levels and a daily.",
+          desc: "Cozy pixel-art logic puzzle: one koala per color, row and column. 30 levels, endless mode and a daily.",
           url: "https://10dog.github.io/koaladoku/",
         },
         {
+          id: "bobblecars",
           title: "Bobble Cars",
+          version: "1.1",
+          releasedAt: "2026-12-24T18:00:00Z",
           tag: "Car Football",
           accent: "#cfa34a",
           art: ART.bobblecars,
@@ -367,7 +565,10 @@
           url: "https://10dog.github.io/bobblecars/",
         },
         {
+          id: "clankerdome",
           title: "Clankerdome",
+          version: "1.0",
+          releasedAt: "2026-12-20T12:00:00Z",
           tag: "Arena",
           accent: "#fb923c",
           art: ART.clankerdome,
@@ -375,7 +576,10 @@
           url: "https://10dog.github.io/clankerdome/",
         },
         {
+          id: "autobattler",
           title: "Sunday Five",
+          version: "1.0",
+          releasedAt: "2026-12-18T12:00:00Z",
           tag: "Auto-Battler",
           accent: "#ffcf56",
           art: ART.autobattler,
@@ -383,7 +587,10 @@
           url: "https://10dog.github.io/footy-prototypes/footy-autobattler/",
         },
         {
+          id: "grid",
           title: "Footy Grid Tactics",
+          version: "1.0",
+          releasedAt: "2026-12-15T12:00:00Z",
           tag: "Turn-Based",
           accent: "#38bdf8",
           art: ART.grid,
@@ -391,7 +598,10 @@
           url: "https://10dog.github.io/footy-prototypes/footy-grid-tactics/",
         },
         {
+          id: "aimpass",
           title: "Footy Aim & Pass",
+          version: "1.0",
+          releasedAt: "2026-12-12T12:00:00Z",
           tag: "Aim & Spin",
           accent: "#4ade80",
           art: ART.aimpass,
@@ -399,7 +609,10 @@
           url: "https://10dog.github.io/footy-prototypes/footy-aim-pass/",
         },
         {
+          id: "simultaneous",
           title: "Footy Simultaneous",
+          version: "1.0",
+          releasedAt: "2026-12-10T12:00:00Z",
           tag: "Indoor Walled",
           accent: "#22d3ee",
           art: ART.simultaneous,
@@ -408,32 +621,91 @@
         },
       ];
 
-      document.getElementById("count").textContent = `${GAMES.length} playable games`;
+      const PREF_KEY = "10dog:launcher:v1";
+      const SEEN_KEY = "10dog:seenVersions:v1";
+      const isMobile = () => window.matchMedia("(max-width: 640px)").matches;
+      const readJson = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) || fallback; } catch { return fallback; } };
+      const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+      const prefs = readJson(PREF_KEY, {});
+      let sortBy = prefs.sort || "latest";
+      let viewMode = prefs.view || (isMobile() ? "2" : "3");
+      const seenVersions = readJson(SEEN_KEY, {});
+
+      const latestTime = Math.max(...GAMES.map((g) => Date.parse(g.releasedAt)));
+      const isNewBuild = (g) => {
+        if (seenVersions[g.id] === g.version) return false;
+        const ageDays = (latestTime - Date.parse(g.releasedAt)) / 86400000;
+        return ageDays <= 2;
+      };
+      const shortDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+      document.getElementById("count").textContent = `${GAMES.length} games`;
       const grid = document.getElementById("games");
-      for (const g of GAMES) {
-        const a = document.createElement("a");
-        a.className = "card";
-        a.href = g.url;
-        a.style.setProperty("--accent", g.accent);
-        a.addEventListener("click", (e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          e.preventDefault();
-          // Append a fresh query timestamp so GitHub Pages / browser cache never serves a stale index.html.
-          const sep = g.url.includes("?") ? "&" : "?";
-          window.location.href = `${g.url}${sep}v=${Date.now()}`;
+
+      function render() {
+        grid.dataset.view = viewMode;
+        document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === sortBy)));
+        document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === viewMode)));
+
+        const sorted = GAMES.slice().sort((a, b) => {
+          if (sortBy === "name") return a.title.localeCompare(b.title);
+          if (sortBy === "tag") return a.tag.localeCompare(b.tag) || Date.parse(b.releasedAt) - Date.parse(a.releasedAt);
+          return Date.parse(b.releasedAt) - Date.parse(a.releasedAt);
         });
-        a.innerHTML = `
-          <div class="thumb">${g.art}</div>
-          <div class="body">
-            <div class="meta">
-              <span class="tag">${g.tag}</span>
-              <span class="play">Play →</span>
+
+        grid.replaceChildren();
+        for (const g of sorted) {
+          const a = document.createElement("a");
+          a.className = "card";
+          a.href = g.url;
+          a.style.setProperty("--accent", g.accent);
+          const fresh = isNewBuild(g);
+          a.addEventListener("click", (e) => {
+            seenVersions[g.id] = g.version;
+            writeJson(SEEN_KEY, seenVersions);
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            // Append version + timestamp so GitHub Pages / browser cache never serves a stale build.
+            const sep = g.url.includes("?") ? "&" : "?";
+            window.location.href = `${g.url}${sep}v=${encodeURIComponent(g.version)}-${Date.now()}`;
+          });
+          a.innerHTML = `
+            <div class="thumb">
+              ${g.art}
+              ${fresh ? '<span class="new-badge">NEW</span>' : ""}
             </div>
-            <h2>${g.title}</h2>
-            <p>${g.desc}</p>
-          </div>`;
-        grid.append(a);
+            <div class="body">
+              <div class="title-row">
+                <h2>${g.title}</h2>
+                <span class="ver-pill">v${g.version}</span>
+              </div>
+              <div class="meta">
+                <span class="tag">${g.tag}</span>
+                <span class="date">${shortDate(g.releasedAt)}</span>
+              </div>
+              <p>${g.desc}</p>
+            </div>`;
+          grid.append(a);
+        }
       }
+
+      document.querySelectorAll("[data-sort]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sortBy = btn.dataset.sort;
+          writeJson(PREF_KEY, { sort: sortBy, view: viewMode });
+          render();
+        });
+      });
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          viewMode = btn.dataset.view;
+          writeJson(PREF_KEY, { sort: sortBy, view: viewMode });
+          render();
+        });
+      });
+
+      render();
 
       // PWA service worker (network-first) + manual refresh + install button.
       if ("serviceWorker" in navigator) {
